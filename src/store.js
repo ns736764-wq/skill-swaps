@@ -66,12 +66,18 @@ export async function openSkillSwap(options = {}) {
     else save(createSeed(clock()));
   }
   const context = () => ({ memberId: state.meta.currentMemberId, generation: state.meta.generation });
-  function onStorage(event) {
-    if ((event.key !== null && event.key !== STORAGE_KEY) || (event.storageArea && event.storageArea !== storage)) return;
+  function syncFromStorage() {
     locked(() => { if (!closed) refresh(); }).catch(() => {
       warning = 'Could not refresh demo data from browser storage. Reload to retry.';
       if (state) publish(structuredClone(state), savedRaw);
     });
+  }
+  function onStorage(event) {
+    if ((event.key !== null && event.key !== STORAGE_KEY) || (event.storageArea && event.storageArea !== storage)) return;
+    syncFromStorage();
+  }
+  function onPageShow(event) {
+    if (event.persisted) syncFromStorage();
   }
   // Subscribe before the initial read so a commit in another tab cannot fall between the two.
   if (persistent) events?.addEventListener('storage', onStorage);
@@ -83,6 +89,7 @@ export async function openSkillSwap(options = {}) {
     warning = 'Browser storage is unavailable. Changes will last only in this tab.';
     publish(createSeed(clock()), null);
   }
+  if (persistent) events?.addEventListener('pageshow', onPageShow);
 
   async function dispatch(type, input = {}, actor = context()) {
     try {
@@ -108,6 +115,11 @@ export async function openSkillSwap(options = {}) {
     get persistent() { return persistent; },
     get warning() { return warning; },
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
-    close() { closed = true; listeners.clear(); events?.removeEventListener('storage', onStorage); }
+    close() {
+      closed = true;
+      listeners.clear();
+      events?.removeEventListener('storage', onStorage);
+      events?.removeEventListener('pageshow', onPageShow);
+    }
   };
 }

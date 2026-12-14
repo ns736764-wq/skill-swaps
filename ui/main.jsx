@@ -33,8 +33,8 @@ async function boot() {
     </StrictMode>
   );
 
-  window.addEventListener('pagehide', () => {
-    store.close();
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted) store.close();
   });
 }
 

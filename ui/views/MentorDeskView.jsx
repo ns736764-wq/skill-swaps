@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { CATEGORIES, LEVELS, MINUTE, mentorDesk, offerDetail } from '../../src/index.js';
 import {
   creditLabel,
@@ -37,29 +37,6 @@ export function MentorDeskView({ state, store, now, onFeedback }) {
   const [shakeTick, setShakeTick] = useState(0);
 
   const formRef = useRef(null);
-  const identityRef = useRef({
-    memberId: state.meta.currentMemberId,
-    generation: state.meta.generation,
-  });
-
-  useEffect(() => {
-    const prev = identityRef.current;
-    if (
-      prev.memberId !== state.meta.currentMemberId ||
-      prev.generation !== state.meta.generation
-    ) {
-      identityRef.current = {
-        memberId: state.meta.currentMemberId,
-        generation: state.meta.generation,
-      };
-      setBookingErrors({});
-      setCompletingId(null);
-      setCreateOpen(false);
-      setPublishedOffer(null);
-      setFormError(null);
-      setFieldErrors({});
-    }
-  }, [state.meta.currentMemberId, state.meta.generation]);
 
   const desk = mentorDesk(state, now);
   const attentionBookings = desk.bookings.filter((b) => b.status === 'Booked');
@@ -185,7 +162,7 @@ export function MentorDeskView({ state, store, now, onFeedback }) {
   async function handleCreateOffer(e) {
     e.preventDefault();
     if (submitting) return;
-    const actor = store.context();
+    const actor = { memberId: state.meta.currentMemberId, generation: state.meta.generation };
     setSubmitting(true);
     setFormError(null);
     setFieldErrors({});

@@ -56,6 +56,24 @@ test('subscription updates, read-only snapshots, immediate wallet and persisted 
   next.close();
 });
 
+test('restoring a cached page picks up changes from another tab before the next action', async () => {
+  const env = browser();
+  const pageEvents = new EventTarget();
+  const cached = await env.open({ events: pageEvents });
+  const other = await env.open();
+  await other.dispatch('switchMember', { id: 'meera' });
+  assert.equal(cached.context().memberId, 'aarav');
+
+  const refreshed = new Promise(resolve => cached.subscribe(resolve));
+  pageEvents.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+  await refreshed;
+  assert.equal(cached.context().memberId, 'meera');
+  assert.ok((await cached.dispatch('bookSlot', target(cached.getSnapshot()))).ok);
+  assert.equal(wallet(cached.getSnapshot()).balance, 7);
+  cached.close();
+  other.close();
+});
+
 test('two stale previews and concurrent confirmations yield one debit and one taken-slot rejection', async () => {
   const env = browser();
   const a = await env.open();

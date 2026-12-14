@@ -1166,6 +1166,7 @@
 
 @media (min-width: 768px) {
   .marketplace-toolbar {
+    z-index: 1;
     background: var(--surface);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);

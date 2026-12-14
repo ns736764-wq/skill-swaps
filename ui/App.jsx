@@ -153,6 +153,7 @@ export function App({ store, initialTheme = 'light', themeKey = 'skillswap.theme
           ) : null}
           {route === 'mentor' ? (
             <MentorDeskView
+              key={`${state.meta.generation}:${state.meta.currentMemberId}`}
               state={state}
               store={store}
               now={now}

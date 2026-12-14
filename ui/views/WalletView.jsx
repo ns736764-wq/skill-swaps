@@ -7,19 +7,37 @@ import {
 } from '../format.js';
 
 const TYPE_LABELS = {
-  BOOKING: 'Booking',
-  REFUND: 'Refund',
-  EARNING: 'Earning',
+  BOOKING: 'Spent (Booking)',
+  REFUND: 'Refunded',
+  EARNING: 'Earned (Teaching)',
 };
 
 export function WalletView({ state }) {
   const w = wallet(state);
   const audit = creditAudit(state);
-  const currentMember = state.members.find((m) => m.id === state.meta.currentMemberId);
+  const currentMemberId = state.meta.currentMemberId;
+  const currentMember = state.members.find((m) => m.id === currentMemberId);
+
+  const creditsEarned = w.entries
+    .filter((e) => e.type === 'EARNING')
+    .reduce((sum, e) => sum + e.amount, 0);
+
+  const creditsSpent = w.entries
+    .filter((e) => e.type === 'BOOKING')
+    .reduce((sum, e) => sum + Math.abs(e.amount), 0);
+
+  const creditsOnHold = state.bookings
+    .filter((b) => b.learnerId === currentMemberId && b.status === 'Booked')
+    .reduce((sum, b) => sum + b.costSnapshot, 0);
+
+  const creditsBurned = state.bookings
+    .filter((b) => b.learnerId === currentMemberId && b.status === 'Cancelled')
+    .reduce((sum, b) => sum + Math.max(0, b.costSnapshot - b.refundAmount), 0);
+
   const issuedDenom = audit.issued || 1;
   const walletsPct = (audit.wallets / issuedDenom) * 100;
   const escrowPct = (audit.escrow / issuedDenom) * 100;
-  const forfeitedPct = (audit.forfeited / issuedDenom) * 100;
+  const burnedPct = (audit.forfeited / issuedDenom) * 100;
 
   return (
     <section className="page-section" aria-labelledby="wallet-heading">
@@ -29,32 +47,37 @@ export function WalletView({ state }) {
             Wallet
           </h1>
           <p className="page-subtitle">
-            Time-credit balance and recent transactions for <strong>{currentMember?.name}</strong>.
+            Credit summary and recent activity for <strong>{currentMember?.name}</strong>.
           </p>
         </div>
       </div>
 
       <div className="wallet-lead-card">
         <div className="wallet-balance-hero">
-          <span className="stat-label">Available balance</span>
+          <span className="stat-label">Total credits</span>
           <strong className="wallet-balance-number">{creditLabel(w.balance)}</strong>
+          <span className={`stat-badge ${w.reconciled ? 'is-ok' : 'is-bad'}`}>
+            {w.reconciled ? 'Balance verified' : 'Balance mismatch'}
+          </span>
         </div>
 
         <div className="wallet-mini-stats">
           <div>
-            <span className="stat-label">Starting credits</span>
-            <strong>{w.startingCredits}</strong>
+            <span className="stat-label">Credits earned</span>
+            <strong className="amount-pos">+{creditsEarned}</strong>
           </div>
           <div>
-            <span className="stat-label">Ledger sum</span>
-            <strong>{formatSignedCredits(w.ledgerSum)}</strong>
+            <span className="stat-label">Credits spent</span>
+            <strong>{creditsSpent}</strong>
           </div>
           <div>
-            <span className="stat-label">Reconciliation</span>
-            <strong className={`stat-badge ${w.reconciled ? 'is-ok' : 'is-bad'}`}>
-              {w.reconciled ? 'Reconciled' : 'Mismatch'} ({w.startingCredits}{' '}
-              {w.ledgerSum >= 0 ? `+ ${w.ledgerSum}` : `− ${Math.abs(w.ledgerSum)}`} ={' '}
-              {w.balance})
+            <span className="stat-label">On hold (booked)</span>
+            <strong>{creditsOnHold}</strong>
+          </div>
+          <div>
+            <span className="stat-label">Credits burned</span>
+            <strong className={creditsBurned > 0 ? 'amount-neg' : ''}>
+              {creditsBurned}
             </strong>
           </div>
         </div>
@@ -63,22 +86,24 @@ export function WalletView({ state }) {
       <section className="panel" aria-labelledby="ledger-heading">
         <div className="panel-header">
           <h2 id="ledger-heading" className="panel-title">
-            Recent Transactions
+            Credit Activity
           </h2>
-          <span className="panel-meta">{w.entries.length} entries (newest first)</span>
+          <span className="panel-meta">
+            {w.entries.length} {w.entries.length === 1 ? 'transaction' : 'transactions'} (newest first)
+          </span>
         </div>
 
         {w.entries.length === 0 ? (
           <div className="empty-state-card">
-            <h3>No transactions yet</h3>
-            <p>Book a workshop in the directory or complete a mentoring session to see entries.</p>
+            <h3>No credit activity yet</h3>
+            <p>Book a workshop to spend credits or complete a session you teach to earn credits.</p>
             <a href={ROUTES.marketplace} className="btn btn-primary">
               Browse marketplace
             </a>
           </div>
         ) : (
           <>
-            <ul className="ledger-mobile-list" aria-label="Recent transactions">
+            <ul className="ledger-mobile-list" aria-label="Credit activity">
               {w.entries.map((entry) => (
                 <li key={entry.id} className="ledger-mobile-row">
                   <div className="ledger-mobile-top">
@@ -106,7 +131,7 @@ export function WalletView({ state }) {
                   <div className="ledger-mobile-bottom">
                     <code className="mono-id">{entry.bookingId}</code>
                     <span>
-                      Balance: <strong>{creditLabel(entry.runningBalance)}</strong>
+                      Total after: <strong>{creditLabel(entry.runningBalance)}</strong>
                     </span>
                   </div>
                 </li>
@@ -116,16 +141,16 @@ export function WalletView({ state }) {
             <div className="ledger-desktop-wrap">
               <table className="data-table">
                 <caption className="visually-hidden">
-                  Credit ledger entries newest first
+                  Credit activity newest first
                 </caption>
                 <thead>
                   <tr>
-                    <th scope="col">Timestamp</th>
-                    <th scope="col">Type</th>
-                    <th scope="col">Amount</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Activity</th>
+                    <th scope="col">Credits</th>
                     <th scope="col">Workshop</th>
                     <th scope="col">Booking ID</th>
-                    <th scope="col">Running balance</th>
+                    <th scope="col">Balance after</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -167,55 +192,54 @@ export function WalletView({ state }) {
       <details className="panel audit-disclosure">
         <summary className="audit-summary">
           <span>
-            System Credit Audit · Wallets + Escrow + Forfeited = {audit.total} /{' '}
-            {audit.issued}
+            Platform Credit Check · {audit.total} of {audit.issued} total credits accounted for
           </span>
           <span className={`status-pill ${audit.reconciled ? 'status-available' : 'status-error'}`}>
-            {audit.reconciled ? 'Reconciled' : 'Mismatch'}
+            {audit.reconciled ? 'Verified' : 'Mismatch'}
           </span>
         </summary>
 
         <div className="audit-body">
           <p className="audit-formula">
-            Wallets (<strong>{audit.wallets}</strong>) + Escrow (<strong>{audit.escrow}</strong>) +
-            Forfeited (<strong>{audit.forfeited}</strong>) ={' '}
-            <strong>{audit.total}</strong> / Issued (<strong>{audit.issued}</strong>)
+            In member wallets (<strong>{audit.wallets}</strong>) + Held in bookings (
+            <strong>{audit.escrow}</strong>) + Credits burned (<strong>{audit.forfeited}</strong>) ={' '}
+            <strong>{audit.total}</strong> of <strong>{audit.issued}</strong> total credits
           </p>
 
           <div
             className="audit-bar-track"
             role="img"
-            aria-label={`Credit distribution: ${audit.wallets} in wallets, ${audit.escrow} in escrow, ${audit.forfeited} forfeited out of ${audit.issued} issued`}
+            aria-label={`Platform credit breakdown: ${audit.wallets} in member wallets, ${audit.escrow} held in bookings, ${audit.forfeited} burned out of ${audit.issued} total credits`}
           >
             <div className="audit-bar-seg audit-seg-wallets" style={{ width: `${walletsPct}%` }} />
             <div className="audit-bar-seg audit-seg-escrow" style={{ width: `${escrowPct}%` }} />
-            <div className="audit-bar-seg audit-seg-forfeited" style={{ width: `${forfeitedPct}%` }} />
+            <div className="audit-bar-seg audit-seg-forfeited" style={{ width: `${burnedPct}%` }} />
           </div>
 
           <div className="audit-breakdown">
             <div>
               <span>
                 <span className="audit-legend-dot audit-seg-wallets" aria-hidden="true" />
-                Member wallets
+                In member wallets
               </span>
               <strong>{audit.wallets}</strong>
             </div>
             <div>
               <span>
                 <span className="audit-legend-dot audit-seg-escrow" aria-hidden="true" />
-                In escrow (Booked)
+                Held in bookings
               </span>
               <strong>{audit.escrow}</strong>
             </div>
             <div>
               <span>
                 <span className="audit-legend-dot audit-seg-forfeited" aria-hidden="true" />
-                Forfeited (Late cancels)
+                Credits burned
               </span>
               <strong>{audit.forfeited}</strong>
             </div>
             <div>
-              <span>Total issued</span>
+              <span>Total credits issued</span>
               <strong>{audit.issued}</strong>
             </div>
           </div>

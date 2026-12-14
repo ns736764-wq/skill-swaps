@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { CATEGORIES, ROLL_NUMBER, marketplace, offerDetail, wallet } from '../../src/index.js';
 import { ROUTES } from '../hooks.js';
 import { creditLabel, formatShortDayTime } from '../format.js';
-import { generate, scan } from '../motion/ui-generation.js';
+import { generate } from '../motion/ui-generation.js';
 import { TiltCard } from '../components/TiltCard.jsx';
 import {
   CalendarIcon,
@@ -17,30 +17,16 @@ import {
 
 export function LandingView({ state, now, onNavigate }) {
   const heroTitleRef = useRef(null);
-  const previewCardRef = useRef(null);
   const animatedRef = useRef(false);
 
   useEffect(() => {
-    if (animatedRef.current) return;
+    if (animatedRef.current || !heroTitleRef.current) return;
     animatedRef.current = true;
-    if (heroTitleRef.current) {
-      generate(heroTitleRef.current, {
-        variant: 'text',
-        duration: 1350,
-        fadeStagger: 35,
-      });
-    }
-    if (previewCardRef.current) {
-      scan(previewCardRef.current, {
-        loop: false,
-        sweeps: 1,
-        duration: 1300,
-        wire: 0.5,
-        shimmerDots: 0.14,
-        tags: false,
-        brackets: 0.65,
-      });
-    }
+    generate(heroTitleRef.current, {
+      variant: 'text',
+      duration: 1350,
+      fadeStagger: 35,
+    });
   }, []);
 
   const allOffers = useMemo(
@@ -148,7 +134,7 @@ export function LandingView({ state, now, onNavigate }) {
           </div>
         </div>
 
-        <aside ref={previewCardRef} aria-label="Live workshop preview">
+        <aside aria-label="Live workshop preview">
           <TiltCard className="landing-preview-card" maxTilt={6}>
           <div className="landing-preview-head">
             <div className="landing-preview-brand">

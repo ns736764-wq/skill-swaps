@@ -1,0 +1,9 @@
+export const ROLL_NUMBER = 'YOUR_ROLL_NUMBER';
+export const STORAGE_KEY = 'skillswap.v2';
+export const START_CREDITS = 10;
+export const MAX_ACTIVE = 3;
+export const MINUTE = 60_000;
+export const DAY = 1440 * MINUTE;
+export const REFUND_WINDOW = 120 * MINUTE;
+export const CATEGORIES = Object.freeze(['Programming', 'Languages', 'Music', 'Design', 'Academics', 'Career']);
+export const LEVELS = Object.freeze(['Beginner', 'Intermediate', 'Advanced']);

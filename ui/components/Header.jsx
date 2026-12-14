@@ -11,8 +11,8 @@ import {
   MoonIcon,
   MoreIcon,
   ResetIcon,
+  SkillSwapLogo,
   SunIcon,
-  SwapIcon,
   WalletIcon,
 } from './Icons.jsx';
 
@@ -136,9 +136,9 @@ export function Header({
 
       <div className="header-inner">
         <div className="header-brand-row">
-          <a href={ROUTES.marketplace} className="brand-link">
+          <a href={ROUTES.home} className="brand-link" aria-label="SkillSwap Home">
             <span className="brand-mark" aria-hidden="true">
-              <SwapIcon size={17} />
+              <SkillSwapLogo size={30} />
             </span>
             <span className="brand-name">SkillSwap</span>
           </a>

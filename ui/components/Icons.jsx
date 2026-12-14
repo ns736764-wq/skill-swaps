@@ -1,3 +1,56 @@
+import { useId } from 'react';
+
+export function SkillSwapLogo({ size = 32 }) {
+  const uid = useId();
+  const bgId = `ss-bg-${uid}`;
+  const accentId = `ss-accent-${uid}`;
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={bgId} x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#0f5c57" />
+          <stop offset="100%" stopColor="#14b8a6" />
+        </linearGradient>
+        <linearGradient id={accentId} x1="16" y1="18" x2="48" y2="46" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#fef3c7" />
+          <stop offset="100%" stopColor="#fbbf24" />
+        </linearGradient>
+      </defs>
+      <rect x="4" y="4" width="56" height="56" rx="16" fill={`url(#${bgId})`} />
+      <rect x="5" y="5" width="54" height="54" rx="15" stroke="#ffffff" strokeOpacity="0.18" strokeWidth="2" />
+      <path
+        d="M19 25.5C19 20.8 22.8 17 27.5 17H41.5L36.5 12"
+        stroke="#ffffff"
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M41.5 17L36.5 22"
+        stroke="#ffffff"
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M45 38.5C45 43.2 41.2 47 36.5 47H22.5L27.5 52"
+        stroke={`url(#${accentId})`}
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M22.5 47L27.5 42"
+        stroke={`url(#${accentId})`}
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="32" cy="32" r="3.4" fill="#ffffff" />
+    </svg>
+  );
+}
+
 export function SwapIcon({ size = 20 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

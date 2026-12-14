@@ -5,6 +5,7 @@ import { Header } from './components/Header.jsx';
 import { MobileNav } from './components/MobileNav.jsx';
 import { ModalDialog } from './components/ModalDialog.jsx';
 import { CloseIcon } from './components/Icons.jsx';
+import { LandingView } from './views/LandingView.jsx';
 import { MarketplaceView } from './views/MarketplaceView.jsx';
 import { WalletView } from './views/WalletView.jsx';
 import { SessionsView } from './views/SessionsView.jsx';
@@ -133,6 +134,9 @@ export function App({ store, initialTheme = 'light', themeKey = 'skillswap.theme
         ) : null}
 
         <div key={route} className="route-stage">
+          {route === 'home' ? (
+            <LandingView state={state} now={now} onNavigate={navigate} />
+          ) : null}
           {route === 'marketplace' ? (
             <MarketplaceView
               state={state}

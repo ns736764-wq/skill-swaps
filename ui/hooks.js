@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 export const ROUTES = {
+  home: '#/home',
   marketplace: '#/marketplace',
   wallet: '#/wallet',
   sessions: '#/sessions',
@@ -8,6 +9,7 @@ export const ROUTES = {
 };
 
 const ROUTE_TITLES = {
+  home: 'SkillSwap — Student-Run Workshop Directory',
   marketplace: 'Marketplace | SkillSwap',
   wallet: 'Wallet & Audit | SkillSwap',
   sessions: 'My Sessions | SkillSwap',
@@ -18,8 +20,9 @@ function parseHash(hash) {
   const raw = (hash || '').replace(/^#\/?/, '');
   const [pathPart, queryPart = ''] = raw.split('?');
   const cleaned = pathPart.toLowerCase();
-  let route = 'marketplace';
-  if (cleaned === 'wallet') route = 'wallet';
+  let route = 'home';
+  if (cleaned === 'marketplace') route = 'marketplace';
+  else if (cleaned === 'wallet') route = 'wallet';
   else if (cleaned === 'sessions') route = 'sessions';
   else if (cleaned === 'mentor') route = 'mentor';
   const params = new URLSearchParams(queryPart);

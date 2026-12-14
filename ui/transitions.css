@@ -305,3 +305,169 @@
 @media (prefers-reduced-motion: reduce) {
   .t-learn-chevron, .t-learn-arm { transition: none !important; }
 }
+
+
+/* ── Directional Page Transition (08-page-side-by-side inspired) ─── */
+:root {
+  --page-slide-dur: 340ms;
+  --page-fade-dur: 280ms;
+  --page-slide-distance: 22px;
+  --page-blur: 4px;
+  --page-slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --tilt-perspective: 1100px;
+  --tilt-return: 800ms;
+  --tilt-return-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tilt-follow: 280ms;
+  --tilt-follow-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tilt-glare-opacity: 0.22;
+  --tilt-glare-fade: 280ms;
+  --tilt-glare-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes t-route-forward {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--page-slide-distance), 4px, 0) scale(0.992);
+    filter: blur(var(--page-blur));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-route-backward {
+  from {
+    opacity: 0;
+    transform: translate3d(calc(var(--page-slide-distance) * -1), 4px, 0) scale(0.992);
+    filter: blur(var(--page-blur));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-route-initial {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.route-stage {
+  position: relative;
+  will-change: opacity, transform, filter;
+}
+
+.route-stage[data-dir="forward"] {
+  animation: t-route-forward var(--page-slide-dur) var(--page-slide-ease) both;
+}
+
+.route-stage[data-dir="backward"] {
+  animation: t-route-backward var(--page-slide-dur) var(--page-slide-ease) both;
+}
+
+.route-stage[data-dir="initial"] {
+  animation: t-route-initial var(--duration-normal) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-stage[data-dir="forward"],
+  .route-stage[data-dir="backward"],
+  .route-stage[data-dir="initial"] {
+    animation: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}
+
+/* ── 3D Card Hover Tilt + Cursor Glare (19-card-tilt) ──────────── */
+.t-tilt {
+  position: relative;
+}
+
+.t-tilt-card {
+  position: relative;
+  overflow: hidden;
+  transform:
+    perspective(var(--tilt-perspective))
+    rotateX(var(--tilt-rx, 0deg))
+    rotateY(var(--tilt-ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform var(--tilt-return) var(--tilt-return-ease);
+  will-change: transform;
+}
+
+.t-tilt-card.is-tilting {
+  transition: transform var(--tilt-follow) var(--tilt-follow-ease);
+}
+
+.t-tilt-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(circle 110px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
+      rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.05) 52%, rgba(255, 255, 255, 0) 84%),
+    radial-gradient(circle 240px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
+      rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03) 58%, rgba(255, 255, 255, 0) 78%);
+  transition: opacity var(--tilt-glare-fade) var(--tilt-glare-ease);
+  z-index: 2;
+}
+
+.t-tilt.is-hover .t-tilt-glare {
+  opacity: var(--tilt-glare-opacity);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-tilt-card {
+    transform: none !important;
+    transition: none !important;
+  }
+  .t-tilt-glare {
+    display: none;
+  }
+}
+
+/* ── Staggered Card & Stat Rise ────────────────────────────────── */
+@keyframes t-card-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.landing-stat,
+.landing-step-card,
+.landing-cat-card,
+.landing-featured-card {
+  animation: t-card-rise var(--duration-normal) var(--ease-out) both;
+  animation-delay: calc(min(var(--stagger, 0), 8) * 55ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-stat,
+  .landing-step-card,
+  .landing-cat-card,
+  .landing-featured-card {
+    animation: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}

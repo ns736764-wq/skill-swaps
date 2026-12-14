@@ -1,5 +1,8 @@
+import { useEffect, useRef } from 'react';
 import { creditAudit, wallet } from '../../src/index.js';
 import { ROUTES } from '../hooks.js';
+import { generate } from '../motion/ui-generation.js';
+import { TiltCard } from '../components/TiltCard.jsx';
 import {
   creditLabel,
   formatSignedCredits,
@@ -13,6 +16,15 @@ const TYPE_LABELS = {
 };
 
 export function WalletView({ state }) {
+  const titleRef = useRef(null);
+  const animatedRef = useRef(false);
+
+  useEffect(() => {
+    if (animatedRef.current || !titleRef.current) return;
+    animatedRef.current = true;
+    generate(titleRef.current, { variant: 'text', duration: 950, fadeStagger: 30 });
+  }, []);
+
   const w = wallet(state);
   const audit = creditAudit(state);
   const currentMemberId = state.meta.currentMemberId;
@@ -43,7 +55,7 @@ export function WalletView({ state }) {
     <section className="page-section" aria-labelledby="wallet-heading">
       <div className="page-header">
         <div>
-          <h1 id="wallet-heading" tabIndex={-1} className="page-title">
+          <h1 id="wallet-heading" ref={titleRef} tabIndex={-1} className="page-title">
             Wallet
           </h1>
           <p className="page-subtitle">
@@ -52,7 +64,7 @@ export function WalletView({ state }) {
         </div>
       </div>
 
-      <div className="wallet-lead-card">
+      <TiltCard className="wallet-lead-card" maxTilt={5}>
         <div className="wallet-balance-hero">
           <span className="stat-label">Total credits</span>
           <strong className="wallet-balance-number">{creditLabel(w.balance)}</strong>
@@ -81,7 +93,7 @@ export function WalletView({ state }) {
             </strong>
           </div>
         </div>
-      </div>
+      </TiltCard>
 
       <section className="panel" aria-labelledby="ledger-heading">
         <div className="panel-header">

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { wallet } from '../src/index.js';
 import { useHashRoute, useNow, useSkillSwapState } from './hooks.js';
+import { scan } from './motion/ui-generation.js';
 import { Header } from './components/Header.jsx';
 import { MobileNav } from './components/MobileNav.jsx';
 import { ModalDialog } from './components/ModalDialog.jsx';
@@ -11,6 +12,8 @@ import { WalletView } from './views/WalletView.jsx';
 import { SessionsView } from './views/SessionsView.jsx';
 import { MentorDeskView } from './views/MentorDeskView.jsx';
 
+const ROUTE_ORDER = ['home', 'marketplace', 'wallet', 'sessions', 'mentor'];
+
 export function App({ store, initialTheme = 'light', themeKey = 'skillswap.theme' }) {
   const state = useSkillSwapState(store);
   const now = useNow(15_000);
@@ -19,6 +22,33 @@ export function App({ store, initialTheme = 'light', themeKey = 'skillswap.theme
   const [theme, setTheme] = useState(initialTheme);
   const [resetDialog, setResetDialog] = useState(null);
   const [feedback, setFeedback] = useState(null);
+  const prevRouteRef = useRef(route);
+  const [routeDirection, setRouteDirection] = useState('initial');
+  const stageRef = useRef(null);
+
+  useEffect(() => {
+    if (prevRouteRef.current === route) return;
+    const prevIdx = ROUTE_ORDER.indexOf(prevRouteRef.current);
+    const nextIdx = ROUTE_ORDER.indexOf(route);
+    prevRouteRef.current = route;
+    setRouteDirection(nextIdx >= prevIdx ? 'forward' : 'backward');
+  }, [route]);
+
+  useEffect(() => {
+    if (routeDirection === 'initial' || !stageRef.current) return;
+    const run = scan(stageRef.current, {
+      loop: false,
+      sweeps: 1,
+      duration: 900,
+      wire: 0.42,
+      shimmerDots: 0.12,
+      tags: false,
+      brackets: 0.6,
+    });
+    return () => {
+      run?.cancel?.();
+    };
+  }, [route, routeDirection]);
 
   const identityRef = useRef({
     memberId: state.meta.currentMemberId,
@@ -133,7 +163,7 @@ export function App({ store, initialTheme = 'light', themeKey = 'skillswap.theme
           </div>
         ) : null}
 
-        <div key={route} className="route-stage">
+        <div key={route} ref={stageRef} className="route-stage" data-dir={routeDirection}>
           {route === 'home' ? (
             <LandingView state={state} now={now} onNavigate={navigate} />
           ) : null}

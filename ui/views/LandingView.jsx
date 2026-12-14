@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef } from 'react';
 import { CATEGORIES, ROLL_NUMBER, marketplace, offerDetail, wallet } from '../../src/index.js';
 import { ROUTES } from '../hooks.js';
 import { creditLabel, formatShortDayTime } from '../format.js';
-import { generate } from '../motion/ui-generation.js';
+import { generate, scan } from '../motion/ui-generation.js';
+import { TiltCard } from '../components/TiltCard.jsx';
 import {
   CalendarIcon,
   ClockIcon,
@@ -16,16 +17,30 @@ import {
 
 export function LandingView({ state, now, onNavigate }) {
   const heroTitleRef = useRef(null);
+  const previewCardRef = useRef(null);
   const animatedRef = useRef(false);
 
   useEffect(() => {
-    if (animatedRef.current || !heroTitleRef.current) return;
+    if (animatedRef.current) return;
     animatedRef.current = true;
-    generate(heroTitleRef.current, {
-      variant: 'text',
-      duration: 1450,
-      fadeStagger: 35,
-    });
+    if (heroTitleRef.current) {
+      generate(heroTitleRef.current, {
+        variant: 'text',
+        duration: 1350,
+        fadeStagger: 35,
+      });
+    }
+    if (previewCardRef.current) {
+      scan(previewCardRef.current, {
+        loop: false,
+        sweeps: 1,
+        duration: 1300,
+        wire: 0.5,
+        shimmerDots: 0.14,
+        tags: false,
+        brackets: 0.65,
+      });
+    }
   }, []);
 
   const allOffers = useMemo(
@@ -114,26 +129,27 @@ export function LandingView({ state, now, onNavigate }) {
           </div>
 
           <div className="landing-trust-strip" aria-label="Live platform metrics">
-            <div className="landing-stat">
+            <div className="landing-stat" style={{ '--stagger': 0 }}>
               <span className="landing-stat-value">{allOffers.length}</span>
               <span className="landing-stat-label">Active workshops</span>
             </div>
-            <div className="landing-stat">
+            <div className="landing-stat" style={{ '--stagger': 1 }}>
               <span className="landing-stat-value">{totalOpenSlots}</span>
               <span className="landing-stat-label">Open time slots</span>
             </div>
-            <div className="landing-stat">
+            <div className="landing-stat" style={{ '--stagger': 2 }}>
               <span className="landing-stat-value">{state.members.length}</span>
               <span className="landing-stat-label">Campus mentors</span>
             </div>
-            <div className="landing-stat">
+            <div className="landing-stat" style={{ '--stagger': 3 }}>
               <span className="landing-stat-value">1 cr = 15m</span>
               <span className="landing-stat-label">Fair time-bank rate</span>
             </div>
           </div>
         </div>
 
-        <aside className="landing-preview-card" aria-label="Live workshop preview">
+        <aside ref={previewCardRef} aria-label="Live workshop preview">
+          <TiltCard className="landing-preview-card" maxTilt={6}>
           <div className="landing-preview-head">
             <div className="landing-preview-brand">
               <SkillSwapLogo size={30} />
@@ -200,6 +216,7 @@ export function LandingView({ state, now, onNavigate }) {
               <LearnChevron size={15} />
             </a>
           </div>
+          </TiltCard>
         </aside>
       </section>
 
@@ -213,7 +230,7 @@ export function LandingView({ state, now, onNavigate }) {
         </div>
 
         <div className="landing-steps-grid">
-          <article className="landing-step-card">
+          <article className="landing-step-card" style={{ '--stagger': 0 }}>
             <span className="landing-step-num">01</span>
             <h3 className="landing-step-title">Pick a workshop & slot</h3>
             <p className="landing-step-desc">
@@ -221,7 +238,7 @@ export function LandingView({ state, now, onNavigate }) {
             </p>
           </article>
 
-          <article className="landing-step-card">
+          <article className="landing-step-card" style={{ '--stagger': 1 }}>
             <span className="landing-step-num">02</span>
             <h3 className="landing-step-title">Protected by fair refunds</h3>
             <p className="landing-step-desc">
@@ -229,7 +246,7 @@ export function LandingView({ state, now, onNavigate }) {
             </p>
           </article>
 
-          <article className="landing-step-card">
+          <article className="landing-step-card" style={{ '--stagger': 2 }}>
             <span className="landing-step-num">03</span>
             <h3 className="landing-step-title">Teach & earn credits</h3>
             <p className="landing-step-desc">
@@ -249,11 +266,12 @@ export function LandingView({ state, now, onNavigate }) {
         </div>
 
         <div className="landing-cat-grid">
-          {categoryCounts.map((cat) => (
+          {categoryCounts.map((cat, idx) => (
             <a
               key={cat.name}
               href={ROUTES.marketplace}
               className="landing-cat-card"
+              style={{ '--stagger': idx }}
             >
               <span className={`badge badge-cat-${cat.name.toLowerCase()}`}>{cat.name}</span>
               <span className="landing-cat-count">
@@ -280,8 +298,12 @@ export function LandingView({ state, now, onNavigate }) {
         </div>
 
         <div className="landing-featured-grid">
-          {featuredOffers.map(({ offer, nextSlot, mentor }) => (
-            <article key={offer.id} className="landing-featured-card">
+          {featuredOffers.map(({ offer, nextSlot, mentor }, idx) => (
+            <article
+              key={offer.id}
+              className="landing-featured-card"
+              style={{ '--stagger': idx }}
+            >
               <div className="offer-title-row">
                 <h3 className="offer-title">{offer.title}</h3>
                 <span className={`badge badge-cat-${offer.category.toLowerCase()}`}>

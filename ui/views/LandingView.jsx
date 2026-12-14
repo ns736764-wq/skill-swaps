@@ -136,9 +136,12 @@ export function LandingView({ state, now, onNavigate }) {
         <aside className="landing-preview-card" aria-label="Live workshop preview">
           <div className="landing-preview-head">
             <div className="landing-preview-brand">
-              <SkillSwapLogo size={28} />
+              <SkillSwapLogo size={30} />
               <div>
-                <div className="landing-preview-title">Live Campus Feed</div>
+                <div className="landing-preview-title">
+                  <span>Live Campus Feed</span>
+                  <span className="landing-live-dot" aria-hidden="true" />
+                </div>
                 <div className="landing-preview-sub">
                   Signed in as <strong>{currentMember?.name}</strong> ·{' '}
                   {creditLabel(currentWallet.balance)} available
@@ -155,12 +158,20 @@ export function LandingView({ state, now, onNavigate }) {
               <a
                 key={offer.id}
                 href={`${ROUTES.marketplace}?offer=${encodeURIComponent(offer.id)}`}
-                className="landing-preview-item"
+                className="landing-preview-item t-learn"
                 style={{ '--stagger': idx }}
               >
                 <div className="landing-preview-item-top">
-                  <span className="landing-preview-item-title">{offer.title}</span>
-                  <span className="landing-preview-cost">{creditLabel(offer.cost)}</span>
+                  <div className="landing-preview-item-title-wrap">
+                    <span className="landing-preview-item-title">{offer.title}</span>
+                    <span className={`badge badge-cat-${offer.category.toLowerCase()}`}>
+                      {offer.category}
+                    </span>
+                  </div>
+                  <span className="landing-preview-cost-wrap">
+                    <span className="landing-preview-cost">{creditLabel(offer.cost)}</span>
+                    <LearnChevron size={14} />
+                  </span>
                 </div>
                 <div className="landing-preview-item-meta">
                   <span className="landing-preview-mentor">
@@ -169,12 +180,12 @@ export function LandingView({ state, now, onNavigate }) {
                       style={{ backgroundColor: mentor?.accent || '#0f5c57' }}
                       aria-hidden="true"
                     />
-                    {offer.mentorName}
+                    <span>{offer.mentorName}</span>
                   </span>
                   <span aria-hidden="true">·</span>
-                  <span>
-                    <ClockIcon size={12} />{' '}
-                    {nextSlot ? formatShortDayTime(nextSlot.startsAt) : 'Schedule'}
+                  <span className="landing-preview-time">
+                    <ClockIcon size={13} />
+                    <span>{nextSlot ? formatShortDayTime(nextSlot.startsAt) : 'Schedule'}</span>
                   </span>
                   <span aria-hidden="true">·</span>
                   <span>{offer.durationMin}m</span>

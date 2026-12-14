@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { openSkillSwap } from '../src/index.js';
 import { App } from './App.jsx';
 import './styles.css';
+import './transitions.css';
+import './motion/ui-generation.css';
+import './motion/text-image-generation.css';
 
 const THEME_KEY = 'skillswap.theme';
 

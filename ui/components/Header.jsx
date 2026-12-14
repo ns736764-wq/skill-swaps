@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ROLL_NUMBER } from '../../src/index.js';
 import { ROUTES } from '../hooks.js';
 import { creditLabel } from '../format.js';
+import { CustomSelect } from './CustomSelect.jsx';
+import { SlidingTabs } from './SlidingTabs.jsx';
 import {
   CalendarIcon,
   MarketplaceIcon,
@@ -34,21 +36,52 @@ export function Header({
 }) {
   const [switching, setSwitching] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuClosing, setMenuClosing] = useState(false);
   const menuWrapRef = useRef(null);
   const menuBtnRef = useRef(null);
-  const currentMember = members.find((m) => m.id === currentMemberId);
+  const closeTimerRef = useRef(null);
+
+  function openMobileMenu() {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setMenuClosing(false);
+    setMenuOpen(true);
+  }
+
+  function closeMobileMenu(returnFocus = false) {
+    if (!menuOpen) return;
+    setMenuOpen(false);
+    setMenuClosing(true);
+    const closeMs =
+      parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--dropdown-close-dur')
+      ) || 150;
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      setMenuClosing(false);
+      closeTimerRef.current = null;
+    }, closeMs);
+    if (returnFocus) menuBtnRef.current?.focus();
+  }
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
     const onPointerDown = (e) => {
       if (menuWrapRef.current && !menuWrapRef.current.contains(e.target)) {
-        setMenuOpen(false);
+        closeMobileMenu(false);
       }
     };
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
-        setMenuOpen(false);
-        menuBtnRef.current?.focus();
+        closeMobileMenu(true);
       }
     };
     document.addEventListener('pointerdown', onPointerDown);
@@ -57,10 +90,9 @@ export function Header({
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [menuOpen]);
+  });
 
-  async function handleMemberChange(e) {
-    const id = e.target.value;
+  async function handleMemberChange(id) {
     const actor = store.context();
     setSwitching(true);
     try {
@@ -86,6 +118,11 @@ export function Header({
   }
 
   const themeActionLabel = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+  const memberOptions = members.map((m) => ({
+    value: m.id,
+    label: m.name,
+    accent: m.accent,
+  }));
 
   return (
     <header className="site-header">
@@ -111,23 +148,12 @@ export function Header({
         </div>
 
         <nav className="desktop-nav" aria-label="Primary">
-          <ul className="nav-list">
-            {NAV_ITEMS.map(({ key, label, href, Icon }) => {
-              const active = route === key;
-              return (
-                <li key={key}>
-                  <a
-                    href={href}
-                    className={`nav-link${active ? ' is-active' : ''}`}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    <Icon size={17} />
-                    <span>{label}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+          <SlidingTabs
+            items={NAV_ITEMS}
+            activeKey={route}
+            asLinks
+            ariaLabel="Primary navigation"
+          />
         </nav>
 
         <div className="header-switcher-group">
@@ -135,27 +161,16 @@ export function Header({
             <label htmlFor="acting-as-select" className="member-label">
               Acting as
             </label>
-            <div className="member-select-wrap">
-              <span
-                className="member-dot"
-                style={{ backgroundColor: currentMember?.accent || '#0f5c57' }}
-                aria-hidden="true"
-              />
-              <select
-                id="acting-as-select"
-                name="memberId"
-                className="member-select"
-                value={currentMemberId}
-                disabled={switching}
-                onChange={handleMemberChange}
-              >
-                {members.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CustomSelect
+              id="acting-as-select"
+              value={currentMemberId}
+              options={memberOptions}
+              onChange={handleMemberChange}
+              disabled={switching}
+              variant="pill"
+              origin="top-right"
+              className="member-custom-select"
+            />
           </div>
 
           <a
@@ -177,7 +192,14 @@ export function Header({
               onClick={onToggleTheme}
               aria-label={themeActionLabel}
             >
-              {theme === 'dark' ? <SunIcon size={17} /> : <MoonIcon size={17} />}
+              <span className="t-icon-swap" data-state={theme === 'dark' ? 'a' : 'b'}>
+                <span className="t-icon" data-icon="a">
+                  <SunIcon size={17} />
+                </span>
+                <span className="t-icon" data-icon="b">
+                  <MoonIcon size={17} />
+                </span>
+              </span>
             </button>
 
             <button
@@ -199,39 +221,47 @@ export function Header({
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               aria-controls="header-more-menu"
-              onClick={() => setMenuOpen((prev) => !prev)}
+              onClick={() => (menuOpen ? closeMobileMenu(false) : openMobileMenu())}
             >
               <MoreIcon size={18} />
             </button>
 
-            {menuOpen ? (
-              <div id="header-more-menu" className="mobile-menu-popover" role="menu">
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="btn btn-ghost mobile-menu-item"
-                  onClick={() => {
-                    onToggleTheme();
-                    setMenuOpen(false);
-                  }}
-                >
-                  {theme === 'dark' ? <SunIcon size={16} /> : <MoonIcon size={16} />}
-                  <span>{themeActionLabel}</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="btn btn-ghost mobile-menu-item"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onOpenReset();
-                  }}
-                >
-                  <ResetIcon size={16} />
-                  <span>Reset demo</span>
-                </button>
-              </div>
-            ) : null}
+            <div
+              id="header-more-menu"
+              className={`mobile-menu-popover t-dropdown${menuOpen ? ' is-open' : ''}${
+                menuClosing ? ' is-closing' : ''
+              }`}
+              data-origin="top-right"
+              role="menu"
+              aria-hidden={!menuOpen}
+            >
+              <button
+                type="button"
+                role="menuitem"
+                className="btn btn-ghost mobile-menu-item"
+                tabIndex={menuOpen ? 0 : -1}
+                onClick={() => {
+                  onToggleTheme();
+                  closeMobileMenu(false);
+                }}
+              >
+                {theme === 'dark' ? <SunIcon size={16} /> : <MoonIcon size={16} />}
+                <span>{themeActionLabel}</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="btn btn-ghost mobile-menu-item"
+                tabIndex={menuOpen ? 0 : -1}
+                onClick={() => {
+                  closeMobileMenu(false);
+                  onOpenReset();
+                }}
+              >
+                <ResetIcon size={16} />
+                <span>Reset demo</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

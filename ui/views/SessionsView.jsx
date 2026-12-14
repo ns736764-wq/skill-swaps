@@ -3,6 +3,7 @@ import { mySessions, previewCancellation, wallet } from '../../src/index.js';
 import { ROUTES } from '../hooks.js';
 import { creditLabel, formatDateTimeRange } from '../format.js';
 import { ModalDialog } from '../components/ModalDialog.jsx';
+import { SlidingTabs } from '../components/SlidingTabs.jsx';
 import { CloseIcon, StarIcon } from '../components/Icons.jsx';
 
 const STATUS_FILTERS = ['All', 'Booked', 'Completed', 'Cancelled'];
@@ -251,27 +252,19 @@ export function SessionsView({ state, store, now, onFeedback }) {
         </div>
       ) : null}
 
-      <div className="filter-tabs" role="group" aria-label="Filter sessions by status">
-        {STATUS_FILTERS.map((status) => {
-          const count =
+      <SlidingTabs
+        items={STATUS_FILTERS.map((status) => ({
+          key: status,
+          label: status,
+          count:
             status === 'All'
               ? allSessions.length
-              : allSessions.filter((s) => s.status === status).length;
-          const active = statusFilter === status;
-          return (
-            <button
-              key={status}
-              type="button"
-              className={`tab-btn${active ? ' is-active' : ''}`}
-              aria-pressed={active}
-              onClick={() => setStatusFilter(status)}
-            >
-              <span>{status}</span>
-              <span className="tab-count">{count}</span>
-            </button>
-          );
-        })}
-      </div>
+              : allSessions.filter((s) => s.status === status).length,
+        }))}
+        activeKey={statusFilter}
+        onSelect={setStatusFilter}
+        ariaLabel="Filter sessions by status"
+      />
 
       <p className="results-count" aria-live="polite">
         Showing <strong>{sessions.length}</strong>{' '}

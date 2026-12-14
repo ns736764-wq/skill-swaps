@@ -6,8 +6,12 @@ import {
   formatTimeRange,
   toDatetimeLocalValue,
 } from '../format.js';
+import { CustomSelect } from '../components/CustomSelect.jsx';
 import { ModalDialog } from '../components/ModalDialog.jsx';
-import { CloseIcon } from '../components/Icons.jsx';
+import { CloseIcon, LearnChevron } from '../components/Icons.jsx';
+
+const MENTOR_CATEGORIES = CATEGORIES.map((c) => ({ value: c, label: c }));
+const MENTOR_LEVELS = LEVELS.map((l) => ({ value: l, label: l }));
 
 function createInitialSlots() {
   return [{ key: 1, value: '' }];
@@ -30,6 +34,7 @@ export function MentorDeskView({ state, store, now, onFeedback }) {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
+  const [shakeTick, setShakeTick] = useState(0);
 
   const formRef = useRef(null);
   const identityRef = useRef({
@@ -198,6 +203,7 @@ export function MentorDeskView({ state, store, now, onFeedback }) {
         setFormError(res.error);
         if (res.fields) {
           setFieldErrors(res.fields);
+          setShakeTick((t) => t + 1);
           window.requestAnimationFrame(() => focusFirstInvalid(res.fields));
         }
         return;
@@ -331,9 +337,10 @@ export function MentorDeskView({ state, store, now, onFeedback }) {
             </p>
             <a
               href={`#/marketplace?offer=${publishedOffer.offerId}`}
-              className="btn btn-primary btn-sm"
+              className="btn btn-primary btn-sm t-learn"
             >
-              View new offer in Marketplace
+              <span>View new offer in Marketplace</span>
+              <LearnChevron size={15} />
             </a>
           </div>
         </div>
@@ -497,6 +504,7 @@ export function MentorDeskView({ state, store, now, onFeedback }) {
                 3–60 characters, plain text.
               </span>
               <input
+                key={fieldErrors.title ? `title-err-${shakeTick}` : 'title-ok'}
                 id="offer-title"
                 name="title"
                 type="text"
@@ -504,6 +512,7 @@ export function MentorDeskView({ state, store, now, onFeedback }) {
                 minLength={3}
                 maxLength={60}
                 autoFocus
+                className={`t-input${fieldErrors.title ? ' is-shaking' : ''}`}
                 value={title}
                 onChange={(e) => {
                   setTitle(e.target.value);
@@ -528,27 +537,22 @@ export function MentorDeskView({ state, store, now, onFeedback }) {
                 <label htmlFor="offer-category">
                   Category <span aria-hidden="true">*</span>
                 </label>
-                <select
-                  id="offer-category"
-                  name="category"
-                  required
-                  value={category}
-                  onChange={(e) => {
-                    setCategory(e.target.value);
-                    clearFieldError('category');
-                  }}
-                  aria-invalid={Boolean(fieldErrors.category)}
-                  aria-describedby={
-                    fieldErrors.category ? 'offer-category-error' : undefined
-                  }
-                >
-                  <option value="">Choose category</option>
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                <div className={`t-input${fieldErrors.category ? ' is-shaking' : ''}`} key={fieldErrors.category ? `cat-${shakeTick}` : 'cat-ok'}>
+                  <CustomSelect
+                    id="offer-category"
+                    value={category}
+                    options={MENTOR_CATEGORIES}
+                    placeholder="Choose category"
+                    onChange={(val) => {
+                      setCategory(val);
+                      clearFieldError('category');
+                    }}
+                    ariaInvalid={Boolean(fieldErrors.category)}
+                    ariaDescribedBy={
+                      fieldErrors.category ? 'offer-category-error' : undefined
+                    }
+                  />
+                </div>
                 {fieldErrors.category ? (
                   <p id="offer-category-error" className="field-error">
                     {fieldErrors.category}
@@ -560,25 +564,20 @@ export function MentorDeskView({ state, store, now, onFeedback }) {
                 <label htmlFor="offer-level">
                   Level <span aria-hidden="true">*</span>
                 </label>
-                <select
-                  id="offer-level"
-                  name="level"
-                  required
-                  value={level}
-                  onChange={(e) => {
-                    setLevel(e.target.value);
-                    clearFieldError('level');
-                  }}
-                  aria-invalid={Boolean(fieldErrors.level)}
-                  aria-describedby={fieldErrors.level ? 'offer-level-error' : undefined}
-                >
-                  <option value="">Choose level</option>
-                  {LEVELS.map((l) => (
-                    <option key={l} value={l}>
-                      {l}
-                    </option>
-                  ))}
-                </select>
+                <div className={`t-input${fieldErrors.level ? ' is-shaking' : ''}`} key={fieldErrors.level ? `lvl-${shakeTick}` : 'lvl-ok'}>
+                  <CustomSelect
+                    id="offer-level"
+                    value={level}
+                    options={MENTOR_LEVELS}
+                    placeholder="Choose level"
+                    onChange={(val) => {
+                      setLevel(val);
+                      clearFieldError('level');
+                    }}
+                    ariaInvalid={Boolean(fieldErrors.level)}
+                    ariaDescribedBy={fieldErrors.level ? 'offer-level-error' : undefined}
+                  />
+                </div>
                 {fieldErrors.level ? (
                   <p id="offer-level-error" className="field-error">
                     {fieldErrors.level}

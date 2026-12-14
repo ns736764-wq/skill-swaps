@@ -12,20 +12,43 @@ import {
   formatShortDayTime,
   formatTimeRange,
 } from '../format.js';
+import { CustomSelect } from '../components/CustomSelect.jsx';
 import { ModalDialog } from '../components/ModalDialog.jsx';
 import {
+  AnimatedSuccessCheck,
+  CheckIcon,
   ClockIcon,
   CloseIcon,
   CopyIcon,
   FilterIcon,
+  LearnChevron,
   StarIcon,
 } from '../components/Icons.jsx';
+import { generate } from '../motion/ui-generation.js';
+
+let playedHeroGeneration = false;
 
 const SORT_LABELS = {
   rating: 'Highest rated',
   costAsc: 'Cost: low to high',
   costDesc: 'Cost: high to low',
 };
+
+const CATEGORY_OPTIONS = [
+  { value: 'All', label: 'All' },
+  ...CATEGORIES.map((c) => ({ value: c, label: c })),
+];
+
+const LEVEL_OPTIONS = [
+  { value: 'All', label: 'All' },
+  ...LEVELS.map((l) => ({ value: l, label: l })),
+];
+
+const SORT_OPTIONS = [
+  { value: 'rating', label: 'Highest rated' },
+  { value: 'costAsc', label: 'Cost: low to high' },
+  { value: 'costDesc', label: 'Cost: high to low' },
+];
 
 export function MarketplaceView({ state, store, now, offerParam, onNavigate }) {
   const [search, setSearch] = useState('');
@@ -42,11 +65,26 @@ export function MarketplaceView({ state, store, now, offerParam, onNavigate }) {
   const [receipt, setReceipt] = useState(null);
   const [copiedId, setCopiedId] = useState(false);
 
+  const heroTitleRef = useRef(null);
   const earliestDayRef = useRef(null);
   const identityRef = useRef({
     memberId: state.meta.currentMemberId,
     generation: state.meta.generation,
   });
+
+  useEffect(() => {
+    if (playedHeroGeneration || !heroTitleRef.current) return;
+    playedHeroGeneration = true;
+    try {
+      generate(heroTitleRef.current, {
+        variant: 'text',
+        duration: 1450,
+        fadeStagger: 40,
+      });
+    } catch {
+      // Fall back to static heading if canvas/DOM tracing is unavailable
+    }
+  }, []);
 
   useEffect(() => {
     if (offerParam) {
@@ -218,7 +256,12 @@ export function MarketplaceView({ state, store, now, offerParam, onNavigate }) {
     <section className="page-section" aria-labelledby="marketplace-heading">
       <div className="page-header">
         <div>
-          <h1 id="marketplace-heading" tabIndex={-1} className="page-title">
+          <h1
+            ref={heroTitleRef}
+            id="marketplace-heading"
+            tabIndex={-1}
+            className="page-title"
+          >
             Workshop Directory
           </h1>
           <p className="page-subtitle compact-mobile-hide">
@@ -245,50 +288,35 @@ export function MarketplaceView({ state, store, now, offerParam, onNavigate }) {
 
           <div className="toolbar-desktop-select">
             <label htmlFor="filter-category">Category</label>
-            <select
+            <CustomSelect
               id="filter-category"
-              name="category"
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              <option value="All">All</option>
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+              options={CATEGORY_OPTIONS}
+              onChange={setCategory}
+              origin="top-left"
+            />
           </div>
 
           <div className="toolbar-desktop-select">
             <label htmlFor="filter-level">Level</label>
-            <select
+            <CustomSelect
               id="filter-level"
-              name="level"
               value={level}
-              onChange={(e) => setLevel(e.target.value)}
-            >
-              <option value="All">All</option>
-              {LEVELS.map((l) => (
-                <option key={l} value={l}>
-                  {l}
-                </option>
-              ))}
-            </select>
+              options={LEVEL_OPTIONS}
+              onChange={setLevel}
+              origin="top-left"
+            />
           </div>
 
           <div className="toolbar-desktop-select">
             <label htmlFor="filter-sort">Sort</label>
-            <select
+            <CustomSelect
               id="filter-sort"
-              name="sort"
               value={sort}
-              onChange={(e) => setSort(e.target.value)}
-            >
-              <option value="rating">Highest rated</option>
-              <option value="costAsc">Cost: low to high</option>
-              <option value="costDesc">Cost: high to low</option>
-            </select>
+              options={SORT_OPTIONS}
+              onChange={setSort}
+              origin="top-right"
+            />
           </div>
 
           <button
@@ -428,19 +456,21 @@ export function MarketplaceView({ state, store, now, offerParam, onNavigate }) {
                       </button>
                       <button
                         type="button"
-                        className="btn btn-secondary"
+                        className="btn btn-secondary t-learn"
                         onClick={() => openOffer(offer.id)}
                       >
-                        View schedule
+                        <span>View schedule</span>
+                        <LearnChevron size={15} />
                       </button>
                     </div>
                   ) : (
                     <button
                       type="button"
-                      className="btn btn-primary btn-block"
+                      className="btn btn-primary btn-block t-learn"
                       onClick={() => openOffer(offer.id)}
                     >
-                      Choose a slot
+                      <span>Choose a slot</span>
+                      <LearnChevron size={15} />
                     </button>
                   )}
                 </div>
@@ -476,48 +506,33 @@ export function MarketplaceView({ state, store, now, offerParam, onNavigate }) {
           <div className="offer-form">
             <div className="form-group">
               <label htmlFor="sheet-category">Category</label>
-              <select
+              <CustomSelect
                 id="sheet-category"
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                autoFocus
-              >
-                <option value="All">All</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+                options={CATEGORY_OPTIONS}
+                onChange={setCategory}
+              />
             </div>
 
             <div className="form-group">
               <label htmlFor="sheet-level">Level</label>
-              <select
+              <CustomSelect
                 id="sheet-level"
                 value={level}
-                onChange={(e) => setLevel(e.target.value)}
-              >
-                <option value="All">All</option>
-                {LEVELS.map((l) => (
-                  <option key={l} value={l}>
-                    {l}
-                  </option>
-                ))}
-              </select>
+                options={LEVEL_OPTIONS}
+                onChange={setLevel}
+              />
             </div>
 
             <div className="form-group">
               <label htmlFor="sheet-sort">Sort by</label>
-              <select
+              <CustomSelect
                 id="sheet-sort"
                 value={sort}
-                onChange={(e) => setSort(e.target.value)}
-              >
-                <option value="rating">Highest rated</option>
-                <option value="costAsc">Cost: low to high</option>
-                <option value="costDesc">Cost: high to low</option>
-              </select>
+                options={SORT_OPTIONS}
+                onChange={setSort}
+                origin="bottom-left"
+              />
             </div>
           </div>
 
@@ -656,7 +671,10 @@ export function MarketplaceView({ state, store, now, offerParam, onNavigate }) {
               <>
                 <div className="dialog-header">
                   <div>
-                    <span className="badge badge-success">Booking Confirmed</span>
+                    <span className="badge badge-success">
+                      <AnimatedSuccessCheck size={16} />
+                      <span>Booking Confirmed</span>
+                    </span>
                     <h1 id="booking-confirm-title" className="dialog-title">
                       {receipt.title}
                     </h1>
@@ -685,7 +703,14 @@ export function MarketplaceView({ state, store, now, offerParam, onNavigate }) {
                         onClick={() => handleCopyId(receipt.bookingId)}
                         autoFocus
                       >
-                        <CopyIcon size={14} />
+                        <span className="t-icon-swap" data-state={copiedId ? 'b' : 'a'}>
+                          <span className="t-icon" data-icon="a">
+                            <CopyIcon size={14} />
+                          </span>
+                          <span className="t-icon" data-icon="b">
+                            <CheckIcon size={14} />
+                          </span>
+                        </span>
                         <span>{copiedId ? 'Copied!' : 'Copy'}</span>
                       </button>
                     </dd>
@@ -719,14 +744,15 @@ export function MarketplaceView({ state, store, now, offerParam, onNavigate }) {
                   </button>
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-primary t-learn"
                     onClick={() => {
                       closeConfirmModal();
                       closeOfferModal();
                       onNavigate('sessions');
                     }}
                   >
-                    View my sessions
+                    <span>View my sessions</span>
+                    <LearnChevron size={15} />
                   </button>
                 </div>
               </>

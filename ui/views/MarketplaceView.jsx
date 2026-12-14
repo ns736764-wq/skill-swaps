@@ -445,7 +445,15 @@ export function MarketplaceView({ state, store, now, offerParam, onNavigate }) {
                 </div>
 
                 <div className="offer-card-footer">
-                  {offer.fullyBooked ? (
+                  {offer.own ? (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-block"
+                      disabled
+                    >
+                      Your workshop
+                    </button>
+                  ) : offer.fullyBooked ? (
                     <div className="offer-footer-split">
                       <button
                         type="button"
@@ -632,9 +640,10 @@ export function MarketplaceView({ state, store, now, offerParam, onNavigate }) {
                                 <button
                                   type="button"
                                   className="btn btn-primary slot-book-btn"
+                                  disabled={detail.own}
                                   onClick={() => handleSlotClick(slot.id)}
                                 >
-                                  Choose slot
+                                  {detail.own ? 'Your workshop' : 'Choose slot'}
                                 </button>
                               ) : (
                                 <span className="slot-unavailable-note">
